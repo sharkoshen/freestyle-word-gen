@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>繁體中文 Freestyle 詞彙產生器</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+        }
+        /* 大字顯示區 */
+        #word-display {
+            font-size: 5rem;
+            font-weight: 800;
+            margin: 40px 0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+        /* 控制區 */
+        .controls {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .checkbox-group {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        button {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.95); }
+        button.auto-on { background-color: #4ade80; }
+
+        .timer-settings { margin-top: 15px; font-size: 0.9rem; opacity: 0.8; }
+        input[type="number"] { width: 40px; background: #334155; border: none; color: white; padding: 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="word-display">READY?</div>
+
+        <div class="controls">
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="syll-check" value="1" checked> 單音節</label>
+                <label><input type="checkbox" class="syll-check" value="2" checked> 雙音節</label>
+                <label><input type="checkbox" class="syll-check" value="3" checked> 三音節</label>
+                <label><input type="checkbox" class="syll-check" value="4" checked> 四字成語</label>
+            </div>
+
+            <button onclick="generate()">下一個詞 (Space)</button>
+            <button id="auto-btn" onclick="toggleAuto()">自動模式：關</button>
+
+            <div class="timer-settings">
+                每 <input type="number" id="interval" value="4" min="1"> 秒更換一次
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始詞庫 (你可以隨時在這裡手動增加詞彙)
+        const wordBank = {
+            "1": ["火", "風", "夢", "痛", "光", "影", "戰", "路", "命", "空"],
+            "2": ["自由", "想像", "節奏", "世界", "現實", "靈魂", "衝突", "逆轉", "未來", "虛擬"],
+            "3": ["莫非是", "沒想到", "大方向", "繞圈子", "這瞬間", "不一定", "隨便他", "看著辦"],
+            "4": ["不可思議", "莫名其妙", "順其自然", "千變萬化", "破釜沈舟", "一意孤行", "腳踏實地"]
+        };
+
+        let autoInterval = null;
+
+        function generate() {
+            // 獲取選中的字數
+            const checkedBoxes = document.querySelectorAll('.syll-check:checked');
+            let pool = [];
+            
+            checkedBoxes.forEach(box => {
+                pool = pool.concat(wordBank[box.value]);
+            });
+
+            if (pool.length === 0) {
+                alert("請至少選一個字數類別！");
+                return;
+            }
+
+            // 隨機選詞
+            const randomWord = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('word-display').innerText = randomWord;
+        }
+
+        function toggleAuto() {
+            const btn = document.getElementById('auto-btn');
+            const seconds = document.getElementById('interval').value * 1000;
+
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                btn.innerText = "自動模式：關";
+                btn.classList.remove('auto-on');
+            } else {
+                generate();
+                autoInterval = setInterval(generate, seconds);
+                btn.innerText = "自動模式：開";
+                btn.classList.add('auto-on');
+            }
+        }
+
+        // 快捷鍵：空白鍵換詞
+        window.addEventListener('keydown', (e) => {
+            if (e.code === "Space") {
+                e.preventDefault();
+                generate();
+            }
+        });
+    </script>
+</body>
+</html>
